@@ -66,3 +66,24 @@ def test_load_selected_sweeps_from_filter(db_path):
 def test_load_selected_sweeps_missing_raises(db_path):
     with pytest.raises(ValueError):
         io.load_selected_sweeps(db_path, ['c_001', 'c_999'])
+
+
+def test_load_selected_sweeps_sorted(db_path):
+    sweeps = io.load_selected_sweeps(db_path, ['c_002', 'c_001'])
+    assert list(sweeps) == ['c_001', 'c_002']
+
+
+def test_load_selected_sweeps_accepts_generator(db_path):
+    names = (n for n in ['c_001', 'c_002'])
+    assert len(io.load_selected_sweeps(db_path, names)) == 2
+
+
+def test_load_sweeps_no_match_raises(db_path):
+    with pytest.raises(ValueError):
+        io.load_sweeps(db_path, 'x_')
+
+
+def test_load_measurement_info_missing_returns_none(tmp_path):
+    path = tmp_path / 'empty.db'
+    sqlite3.connect(path).close()          # creates an empty database
+    assert io.load_measurement_info(path) is None
