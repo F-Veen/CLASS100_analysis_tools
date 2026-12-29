@@ -1,0 +1,17 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Generated figures
+figures/
+
+# Packaging
+*.egg-info/
+build/
+dist/
+
+# macOS
+.DS_Store
