@@ -9,21 +9,60 @@ def db_path(tmp_path):
     '''A small test database with two sweeps and measurement_info.'''
     path = tmp_path / 'test.db'
     conn = sqlite3.connect(path)
-    conn.execute('CREATE TABLE v_002 (vret REAL, i_fc REAL, vread REAL, i_cap REAL)')
-    conn.executemany('INSERT INTO v_002 VALUES (?, ?, ?, ?)',
-                     [(20.0, 1e-9, 20.1, 2e-9), (0.0, 3e-9, 0.1, 4e-9), (10.0, 2e-9, 10.1, 3e-9)])
     conn.execute('CREATE TABLE c_001 (Ekin_set REAL, counts REAL, Ekin_read REAL, Epass_read REAL)')
-    conn.execute('CREATE TABLE measurement_info (n_measurements INTEGER, n_cycles INTEGER)')
-    conn.execute('INSERT INTO measurement_info VALUES (5, 3)')
+    conn.execute('CREATE TABLE c_002 (Ekin_set REAL, counts REAL, Ekin_read REAL, Epass_read REAL)')
+    conn.executemany('INSERT INTO c_002 VALUES (?, ?, ?, ?)',
+                     [(20.0, 100, 20.1, 10), (0.0, 1000, 0.1, 12), (10.0, 300, 10.1, 10)])
+    conn.executemany('INSERT INTO c_001 VALUES (?, ?, ?, ?)',
+                     [(21.0, 110, 20.1, 10), (1, 1100, 0.1, 12), (11.0, 400, 10.1, 10)])
+    conn.execute('CREATE TABLE measurement_info (table_name TEXT, n_measurements INTEGER, n_cycles INTEGER)')
+    conn.executemany('INSERT INTO measurement_info VALUES (?,?,?)',
+                     [('c_001', 4, 2), ('c_002', 5, 3)])
     conn.commit()
     conn.close()
     return path
 
 
+
 def test_list_tables(db_path):
-    assert io.list_tables(db_path) == ['c_001', 'measurement_info', 'v_002']
+    assert io.list_tables(db_path) == ['c_001','c_002', 'measurement_info']
 
 
 def test_missing_file_raises(tmp_path):
     with pytest.raises(FileNotFoundError):
         io.list_tables(tmp_path / 'does_not_exist.db')
+
+
+def test_load_sweep_sorts_by_x(db_path):
+    sweep = io.load_sweep(db_path, 'c_002')
+    assert list(sweep.x) == [0.0, 10.0, 20.0]
+    assert list(sweep.y) == pytest.approx([1000, 300, 100])
+    assert set(sweep.extra) == {'Ekin_read', 'Epass_read'}
+
+
+def test_load_sweep_unknown_prefix_raises(db_path):
+    with pytest.raises(ValueError):
+        io.load_sweep(db_path, 'measurement_info')
+
+def test_load_sweeps_collects_all_with_prefix(db_path):
+    sweeps = io.load_sweeps(db_path, 'c_')
+    assert list(sweeps) == ['c_001', 'c_002']
+    assert sweeps['c_002'].name == 'c_002'
+
+
+def test_load_measurement_info(db_path):
+    info = io.load_measurement_info(db_path)
+    assert len(info) == 2
+    assert list(info['n_cycles']) == [2, 3]
+
+
+def test_load_selected_sweeps_from_filter(db_path):
+    info = io.load_measurement_info(db_path)
+    names = info.loc[info['n_cycles'] == 3, 'table_name']
+    sweeps = io.load_selected_sweeps(db_path, names)
+    assert list(sweeps) == ['c_002']
+
+
+def test_load_selected_sweeps_missing_raises(db_path):
+    with pytest.raises(ValueError):
+        io.load_selected_sweeps(db_path, ['c_001', 'c_999'])
