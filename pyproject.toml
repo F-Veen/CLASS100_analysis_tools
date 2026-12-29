@@ -7,7 +7,15 @@ name = "klaas"
 version = "0.1.0"
 description = "Shared analysis tools for CLASS100xCHEOPS data"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "matplotlib",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[project.optional-dependencies]
+test = ["pytest"]

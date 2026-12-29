@@ -15,3 +15,6 @@ dist/
 
 # macOS
 .DS_Store
+
+# PyCharm project settings (personal)
+.idea/
