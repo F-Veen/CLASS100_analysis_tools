@@ -15,9 +15,11 @@ def db_path(tmp_path):
                      [(20.0, 100, 20.1, 10), (0.0, 1000, 0.1, 12), (10.0, 300, 10.1, 10)])
     conn.executemany('INSERT INTO c_001 VALUES (?, ?, ?, ?)',
                      [(21.0, 110, 20.1, 10), (1, 1100, 0.1, 12), (11.0, 400, 10.1, 10)])
-    conn.execute('CREATE TABLE measurement_info (table_name TEXT, n_measurements INTEGER, n_cycles INTEGER)')
-    conn.executemany('INSERT INTO measurement_info VALUES (?,?,?)',
-                     [('c_001', 4, 2), ('c_002', 5, 3)])
+    conn.execute('CREATE TABLE measurement_info '
+                 '(measurement_nr INTEGER, table_name TEXT, n_measurements INTEGER, n_cycles INTEGER)')
+    # measurement_nr deliberately differs from alphabetical order: c_002 was measured first
+    conn.executemany('INSERT INTO measurement_info VALUES (?,?,?,?)',
+                     [(2, 'c_001', 4, 2), (1, 'c_002', 5, 3)])
     conn.commit()
     conn.close()
     return path
@@ -46,8 +48,23 @@ def test_load_sweep_unknown_prefix_raises(db_path):
 
 def test_load_sweeps_collects_all_with_prefix(db_path):
     sweeps = io.load_sweeps(db_path, 'c_')
-    assert list(sweeps) == ['c_001', 'c_002']
+    assert set(sweeps) == {'c_001', 'c_002'}
     assert sweeps['c_002'].name == 'c_002'
+
+
+def test_load_sweeps_ordered_by_measurement_nr(db_path):
+    assert list(io.load_sweeps(db_path, 'c_')) == ['c_002', 'c_001']
+
+
+def test_load_sweeps_alphabetical_without_measurement_info(tmp_path):
+    path = tmp_path / 'no_info.db'
+    conn = sqlite3.connect(path)
+    for name in ('c_002', 'c_001'):
+        conn.execute(f'CREATE TABLE {name} (Ekin_set REAL, counts REAL)')
+        conn.execute(f'INSERT INTO {name} VALUES (1.0, 10)')
+    conn.commit()
+    conn.close()
+    assert list(io.load_sweeps(path, 'c_')) == ['c_001', 'c_002']
 
 
 def test_load_measurement_info(db_path):
@@ -68,9 +85,9 @@ def test_load_selected_sweeps_missing_raises(db_path):
         io.load_selected_sweeps(db_path, ['c_001', 'c_999'])
 
 
-def test_load_selected_sweeps_sorted(db_path):
+def test_load_selected_sweeps_keeps_order(db_path):
     sweeps = io.load_selected_sweeps(db_path, ['c_002', 'c_001'])
-    assert list(sweeps) == ['c_001', 'c_002']
+    assert list(sweeps) == ['c_002', 'c_001']
 
 
 def test_load_selected_sweeps_accepts_generator(db_path):

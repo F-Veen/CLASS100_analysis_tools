@@ -119,13 +119,19 @@ def load_sweeps(db_path, prefix='c_'):
     Returns
     -------
     dict of str to Sweep
-        Keyed by table name, in sorted order.
+        Keyed by table name. Ordered by measurement_nr if the database has a
+        measurement_info table, otherwise alphabetically by table name.
     '''
-    names = [name for name in list_tables(db_path) if name.startswith(prefix)]
+    info = load_measurement_info(db_path)
+    if info is not None:
+        ordered = info.sort_values('measurement_nr')['table_name']
+        names = [name for name in ordered if name.startswith(prefix)]
+    else:
+        names = [name for name in list_tables(db_path) if name.startswith(prefix)]
     if not names:
         raise ValueError(f'No tables starting with {prefix!r} in {db_path}; '
                          f'available: {list_tables(db_path)}')
-    return {name: load_sweep(db_path,name) for name in names}
+    return load_selected_sweeps(db_path, names)
 
 
 def load_measurement_info(db_path):
@@ -149,11 +155,11 @@ def load_selected_sweeps(db_path, table_names):
        Returns
        -------
        dict of str to Sweep
-           Keyed by table name, in sorted order.
+           Keyed by table name, in the order given.
        '''
     table_names = list(table_names)
     available = list_tables(db_path)
     missing = [name for name in table_names if name not in available]
     if missing:
         raise ValueError(f'Tables nor found in {db_path}: {missing!r}')
-    return {name: load_sweep(db_path,name) for name in sorted(table_names)}
+    return {name: load_sweep(db_path,name) for name in table_names}

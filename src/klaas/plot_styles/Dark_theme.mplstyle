@@ -1,0 +1,132 @@
+
+font.family:  Arial
+lines.linewidth: 1.5              
+patch.edgecolor: white
+text.color: white
+errorbar.capsize: 3
+
+
+xtick.top:           True   # draw ticks on the top side
+xtick.bottom:        True    # draw ticks on the bottom side
+#xtick.labeltop:      False   # draw label on the top
+xtick.labelbottom:   True    # draw label on the bottom
+xtick.major.size:    8     # major tick size in points
+xtick.minor.size:    4       # minor tick size in points
+xtick.major.width:   2    # major tick width in points
+xtick.minor.width:   1.5     # minor tick width in points
+#xtick.major.pad:     3.5     # distance to major tick label in points
+#xtick.minor.pad:     3.4     # distance to the minor tick label in points
+xtick.color:         white   # color of the ticks
+xtick.labelcolor:    white # color of the tick labels or inherit from xtick.color
+xtick.labelsize:     large  # font size of the tick labels
+xtick.direction:     in     # direction: {in, out, inout}
+xtick.minor.visible: True   # visibility of minor ticks on x-axis
+xtick.major.top:     True    # draw x axis top major ticks
+xtick.major.bottom:  True    # draw x axis bottom major ticks
+xtick.minor.top:     True    # draw x axis top minor ticks
+xtick.minor.bottom:  True    # draw x axis bottom minor ticks
+xtick.minor.ndivs:   5    # number of minor ticks between the major ticks on x-axis
+xtick.alignment:     center  # alignment of xticks
+
+ytick.left:          True    # draw ticks on the left side
+ytick.right:         True   # draw ticks on the right side
+ytick.labelleft:     True    # draw tick labels on the left side
+#ytick.labelright:    False   # draw tick labels on the right side
+ytick.major.size:    8    # major tick size in points
+ytick.minor.size:    4       # minor tick size in points
+ytick.major.width:   2    # major tick width in points
+ytick.minor.width:   1.5     # minor tick width in points
+#ytick.major.pad:     15     # distance to major tick label in points
+#ytick.minor.pad:     15     # distance to the minor tick label in points
+ytick.color:         white   # color of the ticks
+ytick.labelcolor:    white # color of the tick labels or inherit from ytick.color
+ytick.labelsize:     large  # font size of the tick labels
+ytick.direction:     in     # direction: {in, out, inout}
+ytick.minor.visible: True   # visibility of minor ticks on y-axis
+ytick.major.left:    True    # draw y axis left major ticks
+ytick.major.right:   True    # draw y axis right major ticks
+ytick.minor.left:    True    # draw y axis left minor ticks
+ytick.minor.right:   True    # draw y axis right minor ticks
+ytick.minor.ndivs:   5    # number of minor ticks between the major ticks on y-axis
+ytick.alignment:     center_baseline  # alignment of yticks
+
+axes.facecolor:     black   # axes background color
+axes.edgecolor:     white   # axes edge color
+axes.linewidth:     2     # edge line width
+axes.grid:          False   # display grid or not
+axes.grid.axis:     both    # which axis the grid should apply to
+axes.grid.which:    major   # grid lines at {major, minor, both} ticks
+axes.titlelocation: center  # alignment of the title: {left, right, center}
+axes.titlesize:     medium   # font size of the axes title
+#axes.titleweight:   normal  # font weight of title
+axes.titlecolor:    white    # color of the axes title, auto falls back to
+                             # text.color as default value
+#axes.titley:        None    # position title (axes relative units).  None implies auto
+#axes.titlepad:      0     # pad between axes and title in points
+axes.labelsize:     large  # font size of the x and y labels
+#axes.labelpad:      4.0     # space between label and axis
+#axes.labelweight:   normal  # weight of the x and y labels
+axes.labelcolor:    white
+#axes.axisbelow:     line    # draw axis gridlines and ticks:
+                             #     - below patches (True)
+                             #     - above patches but below lines ('line')
+                             #     - above all (False)
+
+#axes.formatter.limits: -2, 3  # use scientific notation if log10
+                               # of the axis range is smaller than the
+                               # first or larger than the second
+#axes.formatter.use_locale: False  # When True, format tick labels
+                                   # according to the user's locale.
+                                   # For example, use ',' as a decimal
+                                   # separator in the fr_FR locale.
+axes.formatter.use_mathtext: True  # When True, use mathtext for scientific
+                                     # notation.
+axes.formatter.min_exponent: 3  # minimum exponent to format in scientific notation
+#axes.formatter.useoffset: True  # If True, the tick label formatter
+                                 # will default to labeling ticks relative
+                                 # to an offset when the data range is
+                                 # small compared to the minimum absolute
+                                 # value of the data.
+#axes.formatter.offset_threshold: 4  # When useoffset is True, the offset
+                                     # will be used when it can remove
+                                     # at least this number of significant
+                                     # digits from tick labels.
+
+#axes.spines.left:   True  # display axis spines
+#axes.spines.bottom: True
+#axes.spines.top:    True
+#axes.spines.right:  True
+
+#axes.unicode_minus: True  # use Unicode for the minus symbol rather than hyphen.  See
+                           # https://en.wikipedia.org/wiki/Plus_and_minus_signs#Character_codes
+
+axes.prop_cycle: cycler('color', ['FF6EC7', '39FF14', '00FFFF', 'FF073A', 'FFD300', '9400D3', 'FF5F1F', '7FFF00', 'FF00FF', '00BFFF', 'FF1493', 'FFA500', '00FF7F', 'FF4500', '1E90FF', 'FF69B4', 'ADFF2F', '8A2BE2', 'F0E68C'])
+#axes.prop_cycle: cycler('color', ['893fe2', 'ec3aa6', 'fee131', '12adf9', '20f6c2', 'fe0000', 'ffac00', '0bff00', 'f668ff', 'ff6a6a', 'CCFF00','7DF9FF','FE019A','FFDB58'])
+                  # color cycle for plot lines as list of string color specs:
+                  # single letter, long name, or web-style hex
+                  # As opposed to all other parameters in this file, the color
+                  # values must be enclosed in quotes for this parameter,
+                  # e.g. '1f77b4', instead of 1f77b4.
+                  # See also https://matplotlib.org/stable/users/explain/artists/color_cycle.html
+                  # for more details on prop_cycle usage.
+
+
+grid.color: lightgray
+
+figure.facecolor: black
+figure.edgecolor: black
+figure.figsize:     4, 4  # figure size in inches
+figure.dpi:         200   # figure dots per inch
+
+savefig.facecolor: black
+savefig.edgecolor: black
+savefig.dpi:       200      # figure dots per inch or 'figure'
+savefig.format:    png         # {png, ps, pdf, svg}
+
+macosx.window_mode : window   # How to open new figures (system, tab, window)
+
+mathtext.fontset: custom
+mathtext.rm: Arial
+mathtext.it: Arial:italic
+mathtext.bf: Arial:bold
+mathtext.default: regular
