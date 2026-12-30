@@ -15,7 +15,6 @@ from contextlib import closing
 from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
-from matplotlib.style import available
 
 
 def _connect_read_only(db_path):
