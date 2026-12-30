@@ -19,3 +19,6 @@ where = ["src"]
 
 [project.optional-dependencies]
 test = ["pytest"]
+
+[tool.setuptools.package-data]
+klaas = ["plot_styles/*.mplstyle"]
