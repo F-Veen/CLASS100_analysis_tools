@@ -7,9 +7,10 @@ from dataclasses import dataclass, asdict
 import numpy as np
 from scipy.integrate import trapezoid
 import pandas as pd
+import warnings
 
 __all__ = ['SweepProperties', 'subtract_baseline', 'area', 'fwhm', 'center',
-           'peak_position', 'summarise']
+           'peak_position', 'summarise','summarise_all']
 @dataclass
 class SweepProperties:
     '''All properties of one sweep.
@@ -127,7 +128,7 @@ def summarise(x,y,baseline='None'):
                            fwhm=fwhm(x,y,baseline=baseline), area=float(area(x,y,baseline=baseline)))
 
 
-def summarise_all(sweeps, func=summarise, **kwargs):
+def summarise_all(sweeps, func=summarise, on_error='nan',**kwargs):
     '''Apply `func` to every sweep and collect the results in a DataFrame.
 
     Parameters
@@ -137,6 +138,12 @@ def summarise_all(sweeps, func=summarise, **kwargs):
     func : callable
         func(x, y, **kwargs) -> dataclass instance (default: summarise).
         Later e.g. a Gaussian fit that returns its own dataclass.
+    on_error : {'raise', 'nan'}
+        What to do if func fails for a sweep (ValueError or RuntimeError,
+        e.g. no FWHM, or a fit that does not converge).
+        'raise' : stop with the error, naming the sweep .
+        'nan'   : warn, give that sweep a row of NaN, and put the error
+                  message in an 'error' column (default).
     **kwargs
         Passed on to func, e.g. baseline='min'.
 
@@ -146,9 +153,18 @@ def summarise_all(sweeps, func=summarise, **kwargs):
         One row per sweep: a 'table_name' column plus one column per
         dataclass field, in the order of `sweeps`.
     '''
+    if on_error  not in ('raise', 'nan'):
+        raise ValueError(f'on_error must be either raise or nan, not {on_error!r} ')
     rows = []
     for name, sweep in sweeps.items():
-        result = func(sweep.x, sweep.y, **kwargs)
+        try:
+            result = func(sweep.x, sweep.y, **kwargs)
+        except (ValueError, RuntimeError) as err:
+            if on_error == 'raise':
+                raise type(err)(f'{func.__name__} failed for {name}. {err}')
+            warnings.warn(f'{func.__name__} failed for {name}. {err}')
+            rows.append({'table_name': name, 'error': str(err)})
+            continue
         rows.append({'table_name': name, **asdict(result)})
     return pd.DataFrame(rows)
 

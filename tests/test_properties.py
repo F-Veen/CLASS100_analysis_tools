@@ -62,3 +62,31 @@ def test_summarise_all_one_row_per_sweep():
     results = properties.summarise_all(sweeps)
     assert list(results['table_name']) == ['c_002', 'c_001']    # order kept
     assert results['fwhm'].to_numpy() == pytest.approx([2.3548, 4.7096], rel=1e-3)
+
+
+def _sweeps_with_one_bad():
+    x = np.linspace(-10, 10, 2001)
+    return {
+        'c_good': Sweep(name='c_good', x=x, y=_gaussian(x, 0.0, 1.0)),
+        'c_bad': Sweep(name='c_bad', x=x, y=x + 10),          # only rising: no FWHM
+    }
+
+
+def test_summarise_all_raise_names_the_sweep():
+    with pytest.raises(ValueError, match='c_bad'):
+        properties.summarise_all(_sweeps_with_one_bad(), on_error='raise')
+
+
+def test_summarise_all_nan_is_default():
+    with pytest.warns(UserWarning, match='c_bad'):
+        results = properties.summarise_all(_sweeps_with_one_bad())
+    results = results.set_index('table_name')
+    assert len(results) == 2                                   # one row per sweep, no duplicates
+    assert results.loc['c_good', 'fwhm'] == pytest.approx(2.3548, rel=1e-3)
+    assert np.isnan(results.loc['c_bad', 'fwhm'])
+    assert 'FWHM undefined' in results.loc['c_bad', 'error']
+
+
+def test_summarise_all_unknown_on_error_raises():
+    with pytest.raises(ValueError):
+        properties.summarise_all(_sweeps_with_one_bad(), on_error='skip')

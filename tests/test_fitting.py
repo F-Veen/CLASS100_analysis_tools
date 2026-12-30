@@ -43,3 +43,5 @@ def test_rate_uncertainty(rate, dwell_time, expected):
 def test_rate_uncertainty_zero_dwell_time_raises():
     with pytest.raises(ValueError):
         fitting.rate_uncertainty(10.0, 0)
+
+

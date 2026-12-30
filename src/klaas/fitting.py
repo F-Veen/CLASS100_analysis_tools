@@ -147,6 +147,6 @@ def fit_gaussian(x, y, dwell_time=None, p0=None):
         center=float(center), center_err=float(perr[1]),
         sigma=float(sigma), sigma_err=float(perr[2]),
         offset=float(offset), offset_err=float(perr[3]),
-        fwhm=float(_FWHM_PER_SIGMA*sigma), fwhm_err=float(_FWHM_PER_SIGMA*sigma),                         # hint: both scale with _FWHM_PER_SIGMA
+        fwhm=float(_FWHM_PER_SIGMA*sigma), fwhm_err=float(_FWHM_PER_SIGMA*perr[2]),                         # hint: both scale with _FWHM_PER_SIGMA
         reduced_chi2=reduced_chi2,
     )
